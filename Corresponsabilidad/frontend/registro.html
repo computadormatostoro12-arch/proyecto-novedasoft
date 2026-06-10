@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro Instructor</title>
+    <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<div class="container">
+
+    <img src="img/logo-sena.png" alt="Logo SENA" class="logo">
+
+    <h1>Registro de Instructor</h1>
+
+    <p class="subtitulo">
+        Sistema de Corresponsabilidad
+    </p>
+
+    <form id="formRegistro">
+
+        <select id="tipo_doc" required>
+
+    <option value="">
+        Seleccione tipo de documento
+    </option>
+
+    <option value="CC">
+        Cédula de Ciudadanía
+    </option>
+
+    <option value="CE">
+        Cédula de Extranjería
+    </option>
+    
+    <option value="PAS">
+        Pasaporte
+    </option>
+
+        </select>
+
+        <input type="text"
+               id="num_doc"
+               placeholder="Número de documento"
+               required>
+
+        <input type="text"
+               id="nombre"
+               placeholder="Nombre"
+               required>
+
+        <input type="text"
+               id="apellido"
+               placeholder="Apellido"
+               required>
+
+        <input type="email"
+               id="correo_sena"
+               placeholder="Correo institucional SENA"
+               required>
+
+        <input type="password"
+               id="password"
+               placeholder="Contraseña"
+               required>
+
+        <button type="submit">
+            Registrarse
+        </button>
+
+    </form>
+
+    <p id="mensaje"></p>
+
+    <div class="links">
+
+        <a href="login.html">
+            ¿Ya tienes cuenta? Inicia sesión
+        </a>
+
+    </div>
+
+</div>
+
+<script src="js/registro.js"></script>
+
+</body>
+</html>
