@@ -305,3 +305,65 @@ select{
 option{
     font-size:12px;
 }
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, sans-serif;
+}
+
+body{
+    background: #ffffff;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.contenedor{
+    background:white;
+    padding:40px;
+    border-radius:20px;
+    text-align:center;
+    width:450px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.3);
+}
+
+.logo{
+    width:120px;
+    margin-bottom:20px;
+}
+
+h1{
+    color:#39A900;
+    margin-bottom:15px;
+}
+
+p{
+    color:#555;
+    margin-bottom:30px;
+    line-height:1.5;
+}
+
+.botones{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+}
+
+.btn{
+    text-decoration:none;
+    background:#39A900;
+    color:white;
+    padding:12px 25px;
+    border-radius:8px;
+    transition:0.3s;
+    font-weight:bold;
+    display:inline-block;
+}
+
+.btn:hover{
+    background:#2E7D32;
+    transform:translateY(-2px);
+}
