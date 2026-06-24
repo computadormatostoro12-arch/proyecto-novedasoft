@@ -57,7 +57,6 @@ router.post('/registro', async (req, res) => {
 
 });
 
-module.exports = router;
 
 router.post('/login', async (req, res) => {
 
@@ -70,7 +69,7 @@ router.post('/login', async (req, res) => {
             [correo_sena]
         );
 
-        if(resultado.rows.length === 0){
+        if (resultado.rows.length === 0) {
 
             return res.status(401).json({
                 error: 'Usuario no encontrado'
@@ -80,18 +79,62 @@ router.post('/login', async (req, res) => {
 
         const instructor = resultado.rows[0];
 
+        // Verificar si está bloqueado
+        if (instructor.bloqueado) {
+
+            return res.status(403).json({
+                error: 'Cuenta bloqueada. Restablezca la contraseña.'
+            });
+
+        }
+
         const valido = await bcrypt.compare(
             password,
             instructor.password
         );
 
-        if(!valido){
+        // Contraseña incorrecta
+        if (!valido) {
+
+            const intentos = instructor.intentos + 1;
+
+            // Bloqueo al tercer intento
+            if (intentos >= 3) {
+
+                await pool.query(
+                    `UPDATE instructores
+                     SET intentos = $1,
+                         bloqueado = TRUE
+                     WHERE id = $2`,
+                    [intentos, instructor.id]
+                );
+
+                return res.status(403).json({
+                    error: 'Cuenta bloqueada por 3 intentos fallidos'
+                });
+
+            }
+
+            await pool.query(
+                `UPDATE instructores
+                 SET intentos = $1
+                 WHERE id = $2`,
+                [intentos, instructor.id]
+            );
 
             return res.status(401).json({
-                error: 'Contraseña incorrecta'
+                error: `Contraseña incorrecta. Intento ${intentos} de 3`
             });
 
         }
+
+        // Reiniciar intentos
+        await pool.query(
+            `UPDATE instructores
+             SET intentos = 0
+             WHERE id = $1`,
+            [instructor.id]
+        );
 
         const token = jwt.sign(
             {
@@ -110,7 +153,7 @@ router.post('/login', async (req, res) => {
             nombre: instructor.nombre
         });
 
-    } catch(error){
+    } catch (error) {
 
         res.status(500).json({
             error: error.message
@@ -119,3 +162,44 @@ router.post('/login', async (req, res) => {
     }
 
 });
+
+router.put('/recuperar', async (req, res) => {
+
+    try {
+
+        const { correo_sena, nuevaPassword } = req.body;
+
+        const hash = await bcrypt.hash(nuevaPassword, 10);
+
+        const resultado = await pool.query(
+            `UPDATE instructores
+             SET password = $1,
+                 intentos = 0,
+                 bloqueado = FALSE
+             WHERE correo_sena = $2`,
+            [hash, correo_sena]
+        );
+
+        if (resultado.rowCount === 0) {
+
+            return res.status(404).json({
+                error: 'Correo no encontrado'
+            });
+
+        }
+
+        res.json({
+            mensaje: 'Contraseña restablecida correctamente'
+        });
+
+    } catch (error) {
+
+        res.status(500).json({
+            error: error.message
+        });
+
+    }
+
+});
+
+module.exports = router;
