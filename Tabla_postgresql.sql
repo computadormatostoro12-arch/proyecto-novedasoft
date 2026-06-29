@@ -9,6 +9,8 @@ CREATE TABLE instructores (
     correo_sena VARCHAR(150) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    intentos INT DEFAULT 0,
+    bloqueado BOOLEAN DEFAULT FALSE
 );
 
 INSERT INTO instructores (tipo_doc, num_doc, nombre, apellido, correo_sena, password)
